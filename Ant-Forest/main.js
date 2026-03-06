@@ -54,12 +54,52 @@ function requestScreenCapturePermision() {
 }
 
 function testMain() {
-    // click(948,1575)
+    requestPemissions();
+    let isOpend = openAntForest();
+    if (isOpend) {
+        delay(3);
+        energyHarvester();
+    }
+}
+
+function requestPemissions() {
     console.log("等待获取无障碍权限");
     auto.waitFor();
     console.log("申请截屏权限");
     requestScreenCapturePermision();
+}
 
+function openAntForest() {
+    console.log("打开支付宝");
+    launchApp("支付宝");
+    var searchErrorCount = 0;
+    var target;
+    while (
+        !(target = findViewByClassAndText("TextView", "蚂蚁森林")) &&
+        searchErrorCount < 30
+    ) {
+        console.log("查找控件中");
+        searchErrorCount += 1;
+    }
+    if (searchErrorCount >= 30) {
+        toast("长时间未能查寻到【蚂蚁森林】按钮，脚本终止");
+        console.log("长时间未能查寻到【蚂蚁森林】按钮，脚本终止");
+        backOut();
+        return false;
+    }
+    console.log("找到蚂蚁森林按钮");
+    randomDelayClick(1, 2, target);
+    console.log("点击蚂蚁森林按钮");
+    delay(random(1, 2));
+    return true;
+}
+
+// 能量收集
+function energyHarvester() {
+    // 第一次进入页面需要自己手动点击"找能量"按钮，因为OCR有时识别不了
+    click(948,1575);
+    delay(2.5);
+    
     let allRegions = findTargetRegions("找能量", "一键收");
     if (allRegions.length < 2) {
         console.log(`未找到"找能量"和"一键收"区域，退出循环`);
@@ -209,53 +249,6 @@ function findTargetRegions(...targetTexts) {
 
     // 返回所有匹配的区域
     return targetRegions;
-}
-
-/**
- * 循环获取能量 随机延迟半秒到一秒是为了看起来更像人。。。
- * 也许大家会有 为什么没有点击找能量代码的疑惑
- * 是因为经过我的测试 #ffc2ff01 这个颜色 不仅在能量球上面有 而且找能量按钮也有这个颜色！
- * 于是我只需要用一个找色循环就可以实现收取能量球与进入下一页面两个操作 是不是很牛呢？ 嘻嘻嘻
- */
-function energyHarvester() {
-    var image, point, errorCount;
-    while (true) {
-        delay(random(0.5, 1));
-        if (!findViewByClassAndText("Button", "返回我的森林")) {
-            //截图
-            image = captureScreen();
-            //获取能量球颜色坐标
-            point = findColor(image, "#ffc2ff01", { threshold: 4 });
-            if (point) {
-                //获取成功则收取能量
-                errorCount = 0;
-                click(point.x, point.y);
-                console.log("收集能量 : " + point);
-                continue;
-            } else {
-                console.log("能量已收完，下一个");
-                /**
-                 * 由于找能量按钮是图片，又懒得引入orc去识别文字，所以直接点击坐标，
-                 * 880和1055 分别是水平方向按钮的左右两端距屏幕左侧的距离，
-                 * 1580和1628 分别是竖直方向按钮的上下两端距屏幕顶部的距离，
-                 * 通过random方法随机点击区域内的一个点
-                 */
-                var left = (880 * device.width) / 1080;
-                var right = (1055 * device.width) / 1080;
-                var top = (1580 * device.height) / 2248;
-                var bottom = (1628 * device.height) / 2248;
-                click(random(left, right), random(top, bottom));
-                console.log("点击找能量");
-            }
-        } else {
-            console.info("能量收集完毕,返回首页");
-            toast("能量收集完毕,返回首页");
-            click("返回我的森林");
-            delay(random(1, 2));
-            break;
-        }
-    }
-    backOut();
 }
 
 //退出软件
