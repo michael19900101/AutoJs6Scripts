@@ -60,6 +60,15 @@ function testMain() {
     console.log("申请截屏权限");
     requestScreenCapturePermision();
 
+    let allRegions = findTargetRegions("找能量", "一键收");
+    if (allRegions.length < 2) {
+        console.log(`未找到"找能量"和"一键收"区域，退出循环`);
+    }
+    let energyRegion = allRegions[0];
+    let oneClickCollectRegion = allRegions[1];
+    // console.log("energyRegion:",energyRegion);
+    // console.log("oneClickCollectRegion:",oneClickCollectRegion);
+
     while (true) {
         let allRegions = findTargetRegions("找能量", "一键收");
         if (allRegions.length < 2) {
@@ -75,19 +84,18 @@ function testMain() {
             console.log(
                 `已点击"一键收"，中心点坐标：(${oneClickCollectRegion.centerX}, ${oneClickCollectRegion.centerY})`,
             );
-
-            delay(random(1, 2));
         } else {
             console.log('未找到"找能量"区域');
         }
 
-        delay(3);
+        delay(1.5);
 
         click(energyRegion.centerX, energyRegion.centerY);
         console.log(
             `已点击"找能量"，中心点坐标：(${energyRegion.centerX}, ${energyRegion.centerY})`,
         );
 
+        delay(2.5);
     }
 }
 
@@ -159,8 +167,7 @@ function findTargetRegions(...targetTexts) {
         let ocrResults = ocr.detect(img);
 
         // 遍历所有传入的目标文字
-        for (let i = 0; i < targetTexts.length; i++) {
-            const targetText = targetTexts[i];
+        for (let targetText of targetTexts) {
             let matchedResults = [];
 
             let trs = ocrResults.filter((item) => {
@@ -174,24 +181,22 @@ function findTargetRegions(...targetTexts) {
 
             // 收集当前目标的所有匹配区域
             if (matchedResults.length > 0) {
-                for (let k = 0; k < matchedResults.length; k++) {
-                    const result = matchedResults[k];
-                    const region = {
-                        targetText: targetText,
-                        left: result.bounds.left,
-                        top: result.bounds.top,
-                        right: result.bounds.right,
-                        bottom: result.bounds.bottom,
-                        width: result.bounds.right - result.bounds.left,
-                        height: result.bounds.bottom - result.bounds.top,
-                        centerX: result.bounds.left + (result.bounds.right - result.bounds.left) / 2,
-                        centerY: result.bounds.top + (result.bounds.bottom - result.bounds.top) / 2,
-                        confidence: result.confidence,
-                        label: result.label,
-                    };
-                    targetRegions.push(region);
-                    console.log(`找到目标"${targetText}"的区域：`, region);
-                }
+                let result = matchedResults[0];
+                let region = {
+                    targetText: targetText,
+                    left: result.bounds.left,
+                    top: result.bounds.top,
+                    right: result.bounds.right,
+                    bottom: result.bounds.bottom,
+                    width: result.bounds.right - result.bounds.left,
+                    height: result.bounds.bottom - result.bounds.top,
+                    centerX: result.bounds.left + (result.bounds.right - result.bounds.left) / 2,
+                    centerY: result.bounds.top + (result.bounds.bottom - result.bounds.top) / 2,
+                    confidence: result.confidence,
+                    label: result.label,
+                };
+                targetRegions.push(region);
+                console.log(`找到目标"${targetText}"的区域：`, region);
             } else {
                 console.log(`未找到包含"${targetText}"的区域`);
             }
